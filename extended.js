@@ -54,7 +54,7 @@ root.addEventListener('click', e => {
   if(!confirm(unanswered ? `${unanswered} question(s) are incomplete. Finish anyway?` : 'Finish this practice and see your results?')) return;
   const results=test.questions.map(q=>({id:q.id,topic:q.topic,selected:answers[q.id]??null,incomplete:!answeredQuestion(q,answers[q.id]),correct:gradeQuestion(q,answers[q.id])}));
   const attempt={id:Date.now().toString(),testId:test.id,title:test.title,date:new Date().toISOString(),results,flags:getFlags(),thinking:JSON.parse(localStorage.getItem('brightpath-thinking-'+test.id)||'{}'),score:results.filter(r=>r.correct===true).length,total:results.filter(r=>r.correct!==null).length};
-  history.push(attempt);localStorage.setItem(KEY,JSON.stringify(history));localStorage.removeItem('brightpath-draft-'+test.id);localStorage.removeItem('brightpath-timer-'+test.id);localStorage.removeItem('brightpath-thinking-'+test.id);localStorage.removeItem('brightpath-flags-'+test.id);reviewAttempt=attempt;index=0;screen='results';render();
+  history.push(attempt);localStorage.setItem(KEY,JSON.stringify(history));localStorage.removeItem('brightpath-draft-'+test.id);localStorage.removeItem('brightpath-timer-'+test.id);localStorage.removeItem('brightpath-timer-alerts-'+test.id);localStorage.removeItem('brightpath-thinking-'+test.id);localStorage.removeItem('brightpath-flags-'+test.id);reviewAttempt=attempt;index=0;screen='results';render();
 }, true);
 function getFlags(){return JSON.parse(localStorage.getItem('brightpath-flags-'+test.id)||'{}');}
 root.addEventListener('click', e=>{
@@ -72,6 +72,7 @@ root.addEventListener('click', e=>{
   localStorage.setItem(KEY,JSON.stringify(history));
   localStorage.removeItem('brightpath-flags-'+test.id);
   localStorage.removeItem('brightpath-timer-'+test.id);
+  localStorage.removeItem('brightpath-timer-alerts-'+test.id);
   render();
 });
 // Elapsed time is informational; leaving and returning continues the same attempt.
@@ -107,8 +108,22 @@ render = function() {
   let started=Number(localStorage.getItem(key));
   if (!started) { started=Date.now();localStorage.setItem(key,String(started)); }
   const top=root.querySelector('.test-top');
-  if (top) { const timer=document.createElement('span');timer.className='practice-timer';timer.dataset.started=started;timer.setAttribute('aria-label','Elapsed practice time');top.append(timer);updateTimer(); }
+  if (top) { prepareTimerAlertSound();const timer=document.createElement('span');timer.className='practice-timer';timer.dataset.started=started;timer.dataset.lastSeconds='';timer.setAttribute('aria-label','Time remaining');top.append(timer);updateTimer(); }
 };
-function updateTimer(){const timer=root.querySelector('.practice-timer');if(!timer)return;const elapsed=Math.max(0,Math.floor((Date.now()-Number(timer.dataset.started))/1000));const countdown=test?.countdownMinutes||0;const seconds=countdown?Math.max(0,countdown*60-elapsed):elapsed;timer.textContent='◷ '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+(countdown?(seconds?' remaining':' — time is up'):' elapsed');timer.classList.toggle('time-low',!!countdown && seconds<=300);}
+function formatTimer(seconds){return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
+let timerAudioContext;
+function prepareTimerAlertSound(){
+  try { const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;timerAudioContext??=new AudioContext();if(timerAudioContext.state==='suspended')timerAudioContext.resume(); } catch (_) {}
+}
+function playTimerAlert(){
+  try { prepareTimerAlertSound();const context=timerAudioContext;if(!context||context.state!=='running')return;const oscillator=context.createOscillator(), gain=context.createGain();oscillator.frequency.value=880;gain.gain.setValueAtTime(.08,context.currentTime);gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+.28);oscillator.connect(gain).connect(context.destination);oscillator.start();oscillator.stop(context.currentTime+.28); } catch (_) {}
+}
+function announceTimerAlert(seconds){
+  const key='brightpath-timer-alerts-'+test.id, alerts=JSON.parse(localStorage.getItem(key)||'{}'), label=seconds===3600?'1 hour remaining':seconds===1800?'30 minutes remaining':'15 minutes remaining';
+  if(alerts[seconds])return;
+  alerts[seconds]=true;localStorage.setItem(key,JSON.stringify(alerts));playTimerAlert();
+  const announcement=document.createElement('div');announcement.className='timer-announcement';announcement.setAttribute('role','status');announcement.textContent=`Timer alert: ${label}.`;root.append(announcement);setTimeout(()=>announcement.remove(),1000);
+}
+function updateTimer(){const timer=root.querySelector('.practice-timer');if(!timer)return;const elapsed=Math.max(0,Math.floor((Date.now()-Number(timer.dataset.started))/1000));const countdown=test?.countdownMinutes||0;const seconds=countdown?Math.max(0,countdown*60-elapsed):elapsed;const last=timer.dataset.lastSeconds===''?null:Number(timer.dataset.lastSeconds);timer.textContent='◷ '+formatTimer(seconds)+(countdown?(seconds?' remaining':' — time is up'):' elapsed');timer.classList.toggle('time-low',!!countdown && seconds<=300);if(countdown){[3600,1800,900].forEach(mark=>{if(countdown>=mark&&((last===null&&seconds>=mark-2)||(last!==null&&last>mark&&seconds<=mark)))announceTimerAlert(mark);});}timer.dataset.lastSeconds=String(seconds);}
 setInterval(updateTimer,1000);
 render();

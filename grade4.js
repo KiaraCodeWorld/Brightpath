@@ -11,7 +11,7 @@
     ['single','C','Fractions'],['parts',['more than','less than'],'Fractions',['Animals','Flowers']],['single','D','Geometry'],['single','A','Place value']
   ];
   const options = {8:'ABCDE',13:'ABCDE',19:'ABCDE'};
-  window.TESTS.push({id:'grade4-pdf-v1',title:'Grade 4 Math Practice Test',subtitle:'32 questions from your PDF',minutes:60,color:'blue',source:'test-pdfs/grade4-math-practice.pdf',questions:specs.map(([kind,answer,topic,labels],i)=>({
+  window.TESTS.push({id:'grade4-pdf-v1',title:'Grade 4 Math · Skills Assessment',subtitle:'32-question mixed-topic assessment',minutes:60,color:'blue',source:'test-pdfs/grade4-math-practice.pdf',questions:specs.map(([kind,answer,topic,labels],i)=>({
     id:`grade4-${i+1}`,type:`pdf-${kind}`,topic,text:`Question ${i+1}`,image:`test-images/grade4/q${String(i+1).padStart(2,'0')}.png`,answer,labels,
     options:(options[i+1]||'ABCD').split(''),explanation:'Review the original question and the correct response shown above.'
   }))});
