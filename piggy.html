@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detective Math Lab · The piggy bank mystery</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1330px;padding:24px 3%;font:16px/1.45 ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:#203a39;background:linear-gradient(125deg,#eaf8ff,#fffbe6 52%,#ffeff6);min-height:100vh}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.4px;line-height:1.15;margin:6px 0 14px}
+small{font-weight:800;letter-spacing:1.3px;font-size:12px;text-transform:uppercase}
+header{background:#ffffffdf;padding:17px 22px;border-radius:20px;border:1px solid #fff;box-shadow:0 4px 16px #3331}
+header p{font-size:18px;max-width:940px}header div{margin-top:10px;color:#823d31;font-weight:650}
+nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}nav{margin:18px 0}
+button{background:#fff;border:1px solid #cedbd6;color:inherit;font:inherit;font-weight:750;cursor:pointer;border-radius:13px;min-height:44px;padding:8px 13px;transition:transform .15s}
+button:hover{transform:translateY(-2px);box-shadow:0 3px 9px #203a391a}button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #1764ad;outline-offset:3px}
+nav [aria-pressed=true],.go{background:var(--tone,#31593c);color:white;border-color:transparent}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}article{--tone:#205c99;--wash:#eaf5ff;background:white;padding:18px;border-radius:24px;box-shadow:0 7px 22px #4c44320e;border:1px solid #203a3914;min-width:0}
+article:nth-child(2){--tone:#724296;--wash:#f4ecff}article:nth-child(3){--tone:#38643b;--wash:#edf7e6}
+main.single{display:block;max-width:640px;margin:auto}
+article small,h2{color:var(--tone)}h2{font-size:22px;letter-spacing:-.6px;margin:1px 0 12px}
+.stage{background:var(--wash);border-radius:18px;padding:14px;text-align:center;margin-bottom:14px}
+.story{min-height:99px;margin-bottom:10px}.story b{display:block;font-size:18px;margin-bottom:5px}
+.bank{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 13px;font-weight:800;font-size:18px}
+.pig{height:60px;width:78px;border-radius:48%;background:#ffadba;position:relative;box-shadow:inset 0 -6px #ef879d;isolation:isolate;margin-top:7px}
+.pig:before,.pig:after{content:"";position:absolute;top:-5px;border-radius:6px;background:#f58aa0;width:22px;height:23px;rotate:12deg;left:4px;z-index:-1}.pig:after{left:auto;right:4px;rotate:-12deg}
+.pig i{display:block;position:absolute;width:7px;height:9px;border-radius:50%;left:18px;top:18px;background:#432c39;box-shadow:35px 0 #432c39;animation:blink 4s infinite}
+.pig span{position:absolute;left:22px;top:29px;width:34px;height:20px;background:#ffe0db;border-radius:14px;line-height:18px;color:#933f55;letter-spacing:3px;padding-left:3px}
+.coins{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-width:320px;margin:10px auto;min-height:42px;align-items:center}
+.coin{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#ffda69;color:#704006;border:2px solid #e5a126;box-shadow:inset 0 0 0 2px #ffe798,0 3px #d99121;font-size:clamp(12px,1.3vw,16px);font-weight:850;min-height:0;padding:0;width:100%}
+.out{background:#fff9;color:#596461;border:2px dashed #879c9c;box-shadow:none}
+.fly{animation:drop .55s backwards;animation-delay:calc(var(--i)*85ms)}
+@keyframes drop{from{opacity:0;transform:translateY(-48px) rotate(-45deg)}70%{transform:translateY(4px)}}
+@keyframes blink{48%,52%{scale:1}50%{scale:1 0.1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.feedback{margin:12px 0 0;color:var(--tone);font-weight:650}
+.feedback:empty{display:none}details{background:#fff;border-radius:16px;padding:16px;margin-top:18px}summary{cursor:pointer;font-weight:800}details p{margin:10px 0}
+@media(max-width:930px){main{grid-template-columns:1fr}.story{min-height:0}.coin{font-size:16px}}
+@media(max-width:480px){article{padding:13px}.stage{padding:10px}nav button{font-size:14px;padding:7px 10px}.coin{font-size:13px}}
+</style>
+<small>Detective Math Lab &nbsp; · &nbsp; Sunshine Math &nbsp; / &nbsp; Week 2 &nbsp; / &nbsp; Q2</small>
+<h1>The piggy bank mystery</h1>
+<header><p>Robert received a weekly allowance of <b>$6</b>. He put <b>50%</b> in his empty piggy bank, then took out <b>50% of that money</b>. How much was left in the piggy bank?</p>
+<div>First try &nbsp; “$0. I put half in and took half out.”</div></header>
+<nav aria-label="Compare approaches"></nav>
+<main>
+<article><small>Animated walkthrough</small><h2>Watch the money move</h2><div id="movie"></div></article>
+<article><small>Socratic questions</small><h2>Follow the clues</h2><div id="ask"></div></article>
+<article><small>Hands-on experiment</small><h2>Be the banker</h2><div id="play"></div></article>
+</main>
+<details><summary>For grown-ups · How to compare the three</summary>
+<p><b>Watch</b> if the child needs to see what “of that money” means. Pause before the coins move and ask them to predict the balance.</p>
+<p><b>Ask</b> if the child can already find half. Listen for the phrase “half of the $3 in the bank.”</p>
+<p><b>Play</b> if the child thinks the two halves cancel. Let them make the bank empty, then ask what fraction they took out.</p>
+<p><b>Try a fresh case.</b> Start with $8. Save half, then spend half of the savings. How much stays saved? Ask the child to explain both halves. Look for $8 → $4 → $2. Try one approach per child first, since seeing the answer can make later versions feel easier.</p></details>
+<script>
+const get=id=>document.getElementById(id)
+const nav=document.querySelector('nav')
+const cards=[...document.querySelectorAll('article')]
+;['Compare all','Watch','Ask','Play'].forEach((label,index)=>{
+ const button=document.createElement('button')
+ button.textContent=label
+ button.setAttribute('aria-pressed',index===0)
+ button.onclick=()=>{
+   stop()
+   document.querySelector('main').classList.toggle('single',index>0)
+   cards.forEach((card,i)=>card.hidden=index>0&&index!==i+1)
+   for(const item of nav.children)item.setAttribute('aria-pressed',item===button)
+ }
+ nav.append(button)
+})
+const pig='<div class="pig" aria-hidden="true"><i></i><span>••</span></div>'
+function stage(title,content,caption){
+ return '<div class="stage"><div class="bank">'+pig+title+'</div>'+content+'<b>'+caption+'</b></div>'
+}
+function coins(count,value,animate=false){
+ return '<div class="coins">'+Array.from({length:6},(_,i)=>'<span style="--i:'+i+'" class="coin '+(i>=count?'out':animate?'fly':'')+'">'+(i<count?value:'−')+'</span>').join('')+'</div>'
+}
+const story=(title,body)=>'<div class="story"><b>'+title+'</b>'+body+'</div>'
+const steps=[
+ ['Allowance',6,'$1','6 × $1 = $6','What does 50% mean?','It means half. Split six dollars into two equal groups. How many dollars go into the bank?'],
+ ['In the bank',3,'$1','$6 ÷ 2 = $3','Three dollars go in.','The other three stay in Robert’s pocket. When he opens the bank, which amount can he see?'],
+ ['Same money',6,'50¢','6 × 50¢ = $3','Make the dollars easier to split.','Trade each dollar for two 50¢ coins. Now we have six coins. Did the bank get richer? Nope!'],
+ ['In the bank',3,'50¢','3 × 50¢ = $1.50','Take out half of the six coins.','Three come out. Three stay in. Count what stays. Fifty cents, one dollar, one dollar fifty!'],
+ ['Case solved',3,'50¢','$3 − $1.50 = $1.50','Robert has $1.50 left.','The first half was of $6. The second half was of $3. To get $0, he would have to take out all $3.']
+]
+let frame=0,timer=null
+function stop(){clearInterval(timer);timer=null;if(get('auto'))get('auto').textContent='Play'}
+function showFrame(){
+ const [title,n,value,caption,heading,body]=steps[frame]
+ get('movie').innerHTML=stage(title,coins(n,value,true),caption)+'<small>Step '+(frame+1)+' of 5</small>'+story(heading,body)+'<div class="row"><button id="back">'+(frame?'Back':'Reset')+'</button><button id="auto">'+(timer?'Pause':'Play')+'</button><button class="go" id="next">'+(frame===4?'Replay':'Next →')+'</button></div>'
+ get('back').onclick=()=>{stop();frame=Math.max(0,frame-1);showFrame()}
+ get('next').onclick=()=>{stop();frame=(frame+1)%5;showFrame()}
+ get('auto').onclick=()=>{
+  if(timer)return stop()
+  if(frame===4)frame=0
+  timer=setInterval(()=>{frame++;if(frame===4)stop();showFrame()},8500)
+  showFrame()
+ }
+}
+const questions=[
+ ['What does the first 50% refer to?',['$3','$6','$0'],1,'Look at the allowance before any money goes into the bank.'],
+ ['What is half of $6?',['$2','$6','$3'],2,'Two equal piles must add up to $6. Try doubling your choice.'],
+ ['Now he takes out 50%. Half of what?',['The $3 inside','The original $6'],0,'Point to “that money.” Can he take money out of the bank from his pocket?'],
+ ['How much does he take out?',['$3','$1.50','$0.50'],1,'Think of $3 as 300 cents. Split 300 into two equal groups.'],
+ ['He takes out $1.50. What stays?',['$0','$3','$1.50'],2,'Start at $3 and subtract $1.50. The two halves should match.']
+]
+let clue=0
+function ask(){
+ const done=clue===questions.length
+ const [title,answers,right,hint]=questions[clue]||['Case solved!',[]]
+ get('ask').innerHTML=stage(clue<2?'Allowance':'In the bank',coins(clue<2?6:3,done?'50¢':'$1'),done?'$1.50 left':clue<2?'Before saving':clue===4?'Before taking money out':'After saving')+'<small>'+(done?'All clues found':'Clue '+(clue+1)+' of 5')+'</small>'+story(title,done?'You found both halves. Half of $6 went in. Half of $3 came out. That leaves $1.50.':'')+'<div class="row" id="answers"></div><p class="feedback" role="status"></p>'
+ answers.forEach((answer,i)=>{
+  const button=document.createElement('button')
+  button.textContent=answer
+  button.onclick=()=>{if(i===right){clue++;ask()}else get('ask').lastChild.textContent=hint}
+  get('answers').append(button)
+ })
+ if(done)get('answers').innerHTML='<button onclick="clue=0;ask()">Try again</button>'
+}
+let phase=0,chosen=new Set()
+function play(){
+ const count=chosen.size
+ const money=phase===0?'$1':'50¢'
+ const remaining=phase===0?count:(6-count)/2
+ const amount='$'+remaining.toFixed(2)
+ const pieces=Array.from({length:6},(_,i)=>{
+  const picked=chosen.has(i)
+  return '<button class="coin '+(picked?'out':'')+'" aria-label="Coin '+(i+1)+', '+money+'" aria-pressed="'+picked+'" onclick="moveCoin('+i+')">'+(picked?'✓':money)+'</button>'
+ }).join('')
+ get('play').innerHTML=stage('Bank · '+amount,phase===2?coins(3,'50¢'):'<div class="coins">'+pieces+'</div>',phase===2?'$1.50 out · $1.50 left':count+' of 6 coins '+(phase?'taken out':'saved'))+
+ story(['Save half of $6.','Take out half of $3.','You balanced the bank!'][phase],['Tap the dollar coins you want to put in the bank. Tap again to undo.','Each saved dollar became two 50¢ coins. Tap the coins you want to take out.','Three coins stayed in. Three came out. Half of the savings is $1.50.'][phase])+
+ '<div class="row"><button onclick="phase=0;chosen.clear();play()">Reset</button>'+(phase<2?'<button class="go" onclick="checkCoins()">Check my split</button>':'')+'</div><p class="feedback" role="status"></p>'
+}
+function moveCoin(i){
+ chosen.has(i)?chosen.delete(i):chosen.add(i)
+ play()
+ get('play').querySelectorAll('.coin')[i].focus({preventScroll:true})
+}
+function checkCoins(){
+ const n=chosen.size
+ if(n===3){phase++;if(phase===1)chosen.clear();play();return}
+ get('play').lastChild.textContent=phase===1&&n===6?'That emptied the bank! You took 100%. Put back half the coins.':'You split the coins into '+n+' and '+(6-n)+'. Make the groups equal.'
+}
+showFrame();ask();play()
+</script></html>

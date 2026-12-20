@@ -1,0 +1,29 @@
+.learning-hero,.path-tile,.skill-row,.coach {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.learning-hero {background:linear-gradient(118deg,var(--sprout),var(--meadow));padding:clamp(22px,4vw,52px);border-radius:28px;color:var(--forest);overflow:hidden}
+.learning-hero b {font-size:12px;letter-spacing:.13em;color:var(--leaf)}
+.learning-hero h1 {font-size:clamp(30px,3.5vw,51px);letter-spacing:-.045em;line-height:1.06;margin:12px 0;max-width:16ch;color:var(--forest)}
+.learning-hero p,.family p,.coach p {line-height:1.55;margin:10px 0 18px;color:var(--sage)}
+.learning-hero img {width:38%;max-width:370px}
+.learning-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:20px 0}
+.learning-grid .panel {margin:0;padding:24px;min-width:0}
+.learning-grid h2 {font-size:23px;margin:0}
+.path-tile {text-align:left;background:white;border:1px solid var(--stem);border-radius:20px;padding:16px 20px;color:var(--forest);font-size:21px;cursor:pointer}
+.path-tile:hover {background:var(--meadow);border-color:var(--moss)}
+.path-tile span {flex:1}
+.path-tile img {width:23%;max-width:90px}
+.skill-row small,.path-tile small {display:block;font-size:14px;color:var(--sage);margin-top:5px;line-height:1.4}
+.skill-row {padding:12px 0;border-bottom:1px solid var(--stem)}
+.more-skills summary,.coach summary {cursor:pointer;padding:14px 0;color:var(--leaf);font-weight:650}
+.family>strong {display:block;margin-top:18px;font-size:24px;color:var(--leaf)}
+.family hr {border:0;border-top:1px solid var(--stem);margin:18px 0}
+.test-card .card-art {height:120px;display:grid;place-items:center;background:var(--sprout)}
+.test-card:nth-child(even) .card-art {background:#fff1d6}
+.card-art img {height:110px;width:auto;position:relative;z-index:1}
+.coach {flex-wrap:wrap;background:var(--meadow);border-radius:16px;padding:10px 18px;margin-top:16px}
+.coach details {flex:1;min-width:175px}
+.coach-feedback:empty {display:none}
+.coach-feedback {width:100%;color:var(--forest);padding-bottom:8px}
+#app button:focus-visible,#app summary:focus-visible {outline:3px solid var(--leaf);outline-offset:3px}
+#app .side-note {display:none}
+@media(max-width:780px){.learning-grid{grid-template-columns:1fr;gap:12px;margin:12px 0}.learning-hero img{width:27%}.learning-hero{gap:4px}.path-tile{font-size:18px}.learning-grid .panel{padding:18px}}
+@media(max-width:480px){.learning-hero{position:relative}.learning-hero img{position:absolute;right:10px;top:6px;width:60px}.learning-hero h1{margin-top:24px}.coach .button{width:100%}}

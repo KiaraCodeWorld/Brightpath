@@ -1,0 +1,37 @@
+#app .penny {background:#fffaf0;border:1px solid #efdcc1;color:#392f4c;padding:0 14px}
+.penny-stage,.penny-bar,.penny-board,.penny-coins,.penny-coins>div {display:flex;align-items:center;justify-content:center;gap:10px}
+.penny-stage {background:linear-gradient(120deg,#ffe6bc,#ffe3e9);padding:16px 8px;border-radius:16px;gap:20px}
+.penny-stage small{font-size:11px;font-weight:750;letter-spacing:.07em}
+.penny-stage h3{font-size:21px;line-height:1.15;margin:6px 0;letter-spacing:-.03em}
+.pig {position:relative;width:102px;height:94px;flex:none}
+.pig-face,.pig i {position:absolute;background:#ffa6b6;border:3px solid #702f48}
+.pig i {width:32px;height:42px;border-radius:75% 25% 50% 25%;transform:rotate(-50deg);left:5px}
+.pig i+i {left:auto;right:5px;transform:scaleX(-1) rotate(-50deg)}
+.pig-face {inset:8px 0 0;border-radius:48% 48% 44% 44%;box-shadow:inset 0 -7px #ed849e,0 5px 0 #8d533721}
+.pig b {position:absolute;top:22px;left:19px;width:13px;height:17px;background:radial-gradient(circle at 35% 28%,white 2px,#321d37 3px);border-radius:50%;animation:blinkPig 3s infinite}
+.pig b+b {left:64px}
+.snout {position:absolute;left:27px;top:35px;width:42px;height:26px;border-radius:50%;border:2px solid #813a55;background:radial-gradient(ellipse 3px 5px at 32% 50%,#813a55 95%,transparent),radial-gradient(ellipse 3px 5px at 68% 50%,#813a55 95%,transparent),#ffcbcc}
+.smile {position:absolute;left:39px;top:62px;width:18px;height:6px;border-radius:0 0 18px 18px;background:#62243d}
+.speaking .smile {animation:pennyTalk .26s infinite alternate}
+.speaking .pig {animation:pennyNod 1.2s ease-in-out infinite alternate}
+.penny-board {margin:12px 0;text-align:center;flex-direction:column;font-size:15px}
+.penny-board>div {background:#e1f5eb;border-radius:14px;padding:10px;flex:1;min-width:0;width:100%}
+.penny-board>div+div {background:#ece9f5}
+.penny-board:is([data-phase="1"],[data-phase="4"]){flex-direction:row;align-items:stretch}
+.penny-coins {flex-wrap:wrap;gap:6px;margin:10px auto 0;max-width:270px}
+.penny-coins>div {gap:2px;border-bottom:3px solid #398473;padding-bottom:5px}
+.penny-coins span {display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffdc65;border:2px solid #d38a0a;box-shadow:inset 0 0 0 2px #fff1a0,0 3px #b67213;font-size:13px;font-weight:800;color:#6d4000;animation:coinDrop .48s calc(var(--n)*.12s) backwards}
+.penny-board>div+div span {animation-name:coinOut}
+#app .penny-caption{font-size:16px;line-height:1.5;color:#38334a;margin:10px 0}
+.penny-bar {justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+.penny-bar label {display:flex;align-items:center;gap:6px;font-size:14px}
+.penny-bar input {width:20px;height:20px}
+.penny-bar button,.penny-predict button {background:#563997;color:white;font:inherit;font-weight:650;border:none;border-radius:12px;min-height:44px;padding:8px 15px;cursor:pointer}
+.penny-predict button {margin:6px}
+.penny-predict {text-align:center;padding:10px;background:#eeeaff;border-radius:12px}
+@keyframes coinDrop {from{transform:translateY(-35px) rotate(-80deg);opacity:0}70%{transform:translateY(5px)}}
+@keyframes coinOut {from{transform:translateX(-80px) rotate(-120deg);opacity:0}}
+@keyframes blinkPig {0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes pennyTalk {to{transform:scaleY(2)}}
+@keyframes pennyNod {to{transform:rotate(5deg) translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.penny *{animation:none!important}}

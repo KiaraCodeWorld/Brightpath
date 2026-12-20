@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Penny’s pocket money · BrightPath</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6fa;color:#302842;font:17px/1.5 system-ui,sans-serif}main{max-width:880px;padding:20px;margin:auto}header,.controls,nav,.trays{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:#5137a4;font-weight:650}header{font-weight:700;font-size:14px}h1{font-size:clamp(32px,5vw,49px);letter-spacing:-.05em;margin:20px 0 4px;line-height:1.1}p{margin:10px 0 18px}button{font:inherit;font-weight:650;cursor:pointer;border:0;padding:12px 17px;border-radius:14px;background:#eeeafa;color:#432c82;min-height:46px}button:hover{filter:brightness(.95)}button:focus-visible{outline:3px solid #4779da}button:disabled{opacity:.45;cursor:default}nav{margin:22px 0 14px;padding:5px;background:#e6e5ee;border-radius:18px;gap:4px}nav button{flex:1;background:none;padding:10px 4px;color:#504968;font-size:16px}nav [aria-pressed=true],.primary{background:#48348a;color:white}section{background:white;border-radius:24px;padding:16px;box-shadow:0 8px 35px #3123540b}video{border-radius:15px;display:block;width:100%;background:#fff4de}.controls{margin-top:12px}details{margin-top:18px;padding:14px;background:#faf8ff;border-radius:14px}summary{cursor:pointer;font-weight:700}h2{font-size:clamp(21px,3vw,30px);margin:10px 0;line-height:1.2;letter-spacing:-.035em}.tray{flex:1;min-width:130px;background:#e6f5ef;border-radius:20px;padding:15px;text-align:center;align-self:stretch}.tray:first-child{background:#fff3da}.coins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;justify-items:center;margin-top:14px;min-height:120px}.coins button,.token{display:grid;place-items:center;border-radius:50%;border:3px solid #df9213;background:#ffdd67;color:#67411b;box-shadow:0 3px #b87515,inset 0 0 0 3px #fff1a8;width:clamp(40px,6vw,57px);aspect-ratio:1;min-height:0;padding:0;font-size:15px;animation:pop .32s ease-out}.comic{background:#e6e2fe;border-radius:18px;padding:24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}.face{font-size:90px;animation:bob 2s infinite alternate}.speech{flex:1;min-width:180px;background:white;border:3px solid #33284b;border-radius:22px;box-shadow:4px 5px #33284b;padding:20px;font-size:21px;font-weight:700;animation:pop .35s}.answers{display:grid;gap:10px;margin-top:16px}.answers button{text-align:left}.answers button.correct{background:#d2f5dd;color:#155533}.feedback{font-weight:650;color:#423676;margin:15px 0}.tokens{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}.token{width:39px;font-size:13px}.out{opacity:.28;transform:translateY(9px)}@keyframes pop{from{opacity:0;transform:translateY(-10px)}}@keyframes bob{to{transform:rotate(9deg) translateY(-5px)}}@media(max-width:520px){main{padding:12px}.tray{padding:8px}.coins{gap:4px;grid-template-columns:repeat(2,1fr)}.face{font-size:54px}.comic{gap:8px;padding:14px}nav button{font-size:14px}.controls button{padding:9px;font-size:14px}.trays{gap:5px}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main><header><a href="/">‹ BrightPath</a> Sunshine Math · Week 2 · Q2</header>
+<h1>Penny’s pocket money</h1><p>Robert saves half of $6, then takes out half of what he saved. How much stays in the bank?</p>
+<nav><button aria-pressed="true">Watch a short</button><button aria-pressed="false">Move coins</button><button aria-pressed="false">Catch Penny</button></nav>
+<section><video playsinline controls preload="metadata" poster="poster.png" src="Penny.mp4"></video>
+<div class="controls"><button id="prev">← Back</button><strong id="scene">1 of 8</strong><button id="next">Next scene →</button></div>
+<details><summary>Tell the story in your own voice</summary><p>Record alongside the 40-second movie. Your voice plays back in this tab. Leaving the page clears the recording.</p>
+<button id="record">Record my voice</button> <button id="listen" hidden>Play my version</button><div role="status" id="notice"></div></details></section>
+<section hidden><h2 id="task"></h2><p id="hint"></p><div class="trays"><div class="tray"><b>Robert’s pocket</b><div class="coins"></div></div><div class="tray"><b>🐷 Penny’s bank</b><div class="coins"></div></div></div><div class="feedback" role="status" id="count"></div><div class="controls"><button id="reset">Start over</button><button class="primary" id="check">Check my split</button></div></section>
+<section hidden><div id="story"></div><div class="feedback" role="status" id="reply"></div><button class="primary" id="more" hidden>Next panel →</button></section>
+</main>
+<script>
+const find = id => document.getElementById(id);
+const movie = document.querySelector('video');
+const tabs = [...document.querySelectorAll('nav button')];
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+  movie.pause();
+  stopRecording();
+  tabs.forEach((item,j)=>item.setAttribute('aria-pressed',i===j));
+  document.querySelectorAll('section').forEach((panel,j)=>panel.hidden=i!==j);
+});
+function chapter(){return Math.min(7,Math.floor(movie.currentTime/5))}
+function refresh(){
+  find('scene').textContent=(chapter()+1)+' of 8';
+  find('prev').disabled=chapter()===0;
+  find('next').textContent=chapter()===7?'Restart':'Next scene →';
+}
+function seek(step){
+  movie.pause();
+  movie.currentTime=step*5+3.6;
+  refresh();
+}
+find('prev').onclick=()=>seek(Math.max(0,chapter()-1));
+find('next').onclick=()=>seek((chapter()+1)%8);
+movie.ontimeupdate=refresh;
+refresh();
+let recorder, voice, narrating=false;
+function stopRecording(){
+  if(recorder?.state==='recording') recorder.stop();
+}
+movie.onended=stopRecording;
+movie.onpause=()=>voice?.pause();
+movie.onplay=()=>{
+  if(narrating && voice){voice.currentTime=movie.currentTime;voice.play()}
+};
+movie.onseeked=()=>{if(narrating && voice)voice.currentTime=movie.currentTime};
+find('record').onclick=async()=>{
+  if(recorder?.state==='recording'){stopRecording();movie.pause();return}
+  let stream;
+  try{
+    find('record').disabled=true;
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(movie.closest('section').hidden){stream.getTracks().forEach(track=>track.stop());return}
+    movie.pause();narrating=false;movie.muted=true;movie.currentTime=0;
+    recorder=new MediaRecorder(stream);
+    const chunks=[];
+    recorder.ondataavailable=e=>chunks.push(e.data);
+    recorder.onstop=()=>{
+      stream.getTracks().forEach(track=>track.stop());
+      if(voice)URL.revokeObjectURL(voice.src);
+      voice=new Audio(URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType})));
+      movie.muted=false;
+      find('record').textContent='Record again';
+      find('listen').hidden=false;
+      find('notice').textContent='Ready to listen.';
+    };
+    find('listen').hidden=true;
+    recorder.start();
+    find('record').textContent='Stop recording';
+    find('notice').textContent='Recording…';
+    await movie.play();
+    setTimeout(()=>{if(recorder.stream===stream)stopRecording()},42000);
+  }catch{
+    stream?.getTracks().forEach(track=>track.stop());
+    movie.muted=false;
+    find('notice').textContent='Recording unavailable. Check microphone access.';
+  }finally{find('record').disabled=false}
+};
+find('listen').onclick=()=>{movie.pause();movie.currentTime=0;movie.volume=.18;narrating=true;movie.play()};
+window.addEventListener('pagehide',stopRecording);
+
+let bank=0,round=0;
+function paint(){
+  find('task').textContent=['Save half the allowance','Take out half the savings','Penny kept $1.50!'][round];
+  document.querySelector('.tray b').textContent=round?'Taken out':'Robert’s pocket';
+  find('hint').textContent=['Tap 50¢ coins to put them in the bank. Make two equal groups.','Set aside the $3 in Robert’s pocket. Start with the six coins in Penny. Tap half of those to take them out.','Three coins stayed. Two make a dollar and one adds 50¢.'][round];
+  document.querySelectorAll('.coins').forEach((tray,i)=>{
+    tray.replaceChildren();
+    for(let n=0;n<(i?bank:(round?6:12)-bank);n++){
+      const coin=document.createElement('button');
+      coin.textContent='50¢';
+      coin.disabled=round===2;
+      coin.setAttribute('aria-label',i?'Take out 50 cents':'Save 50 cents');
+      coin.onclick=()=>{bank+=i?-1:1;paint()};
+      tray.append(coin);
+    }
+  });
+  find('count').textContent=bank+' coins in the bank · $'+(bank*.5).toFixed(2);
+  find('check').hidden=round===2;
+}
+find('check').onclick=()=>{
+  const target=round?3:6;
+  if(bank===target){round++;paint()}
+  else find('count').textContent=bank+' coins in the bank '+(bank>target?' · Too many inside. Take some out.':' · Too few inside. Put some back.');
+};
+find('reset').onclick=()=>{round=bank=0;paint()};
+paint();
+const panels=[
+ ['🐷','“Half of six dollars? Easy! I get five and Robert gets one.”','Does Penny split it fairly?', ['Yes, Penny looks hungry.','No. They each get $3.'],1,'Equal halves must match. Three dollars plus three dollars makes six.'],
+ ['🐽','“He takes half out. Half of six dollars is three dollars. I’m empty!”','Which amount should Penny halve now?', ['$3 in the bank','$6 from the start'],0,'Exactly. The six coins inside are worth $3. The others are in Robert’s pocket.'],
+ ['🐖','“Three coins left! Is that enough for a $2 taco?”','Each coin is worth 50¢.', ['Yes, three is bigger than two.','No, she needs one more 50¢ coin.'],1,'Three coins make $1.50. A fourth would make $2. Someone get Penny a coupon!']
+];
+let page=0;
+function comic(){
+  const [face,joke,question,options,answer,why]=panels[page];
+  find('story').innerHTML='<div class="comic"><div class="face">'+face+'</div><div class="speech">'+joke+'</div></div><div class="tokens">'+Array.from({length:page?6:12},(_,i)=>'<span class="token '+(page===2&&i>=3?'out':'')+'">50¢</span>').join('')+'</div><h2>'+question+'</h2><div class="answers"></div>';
+  find('reply').textContent='';
+  find('more').hidden=true;
+  options.forEach((option,i)=>{
+    const button=document.createElement('button');
+    button.textContent=option;
+    button.onclick=()=>{
+      if(i!==answer){find('reply').textContent=['Would both people have the same amount?','Look only at the money inside Penny.','Count by 50 cents. How many coins make $2?'][page];return}
+      button.className='correct';
+      document.querySelectorAll('.answers button').forEach(b=>b.disabled=true);
+      find('reply').textContent=why;
+      find('more').hidden=false;
+      find('more').textContent=page===2?'Read again':'Next panel →';
+    };
+    document.querySelector('.answers').append(button);
+  });
+}
+find('more').onclick=()=>{page=(page+1)%3;comic()};
+comic();
+</script></html>

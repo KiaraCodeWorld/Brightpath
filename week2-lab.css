@@ -1,0 +1,26 @@
+#app .math-lab {flex:1 0 100%;min-width:0;max-width:100%;background:#eef5ff;border-radius:16px;color:#173451;padding:0 14px;margin:8px 0}
+.math-lab summary {cursor:pointer;font-weight:700;padding:14px 0;color:#154b97}
+.lab-frame small {letter-spacing:.1em;font-size:12px;font-weight:700;color:#35658e}
+.lab-frame h3 {font-size:21px;margin:6px 0 14px;letter-spacing:-.025em}
+.lab-frame p {line-height:1.55;color:#203f5f;font-size:17px;margin:14px 0}
+.lab-model {background:white;border-radius:12px;text-align:center;padding:18px 10px}
+.lab-strip,.lab-tools,.lab-line {display:flex;align-items:center;justify-content:center;gap:4px}
+.lab-strip {margin:0 auto 12px;max-width:360px;gap:2px}
+.lab-strip i {height:32px;flex:1;max-width:80px;border-radius:4px;transform-origin:bottom}
+.lab-line {flex-wrap:wrap;gap:10px}
+.lab-line span {font-weight:700;font-size:clamp(15px,2vw,21px);padding:8px;color:#12645d;background:#dcf6ea;border-radius:8px}
+.lab-tools {justify-content:space-between;flex-wrap:wrap;padding-bottom:14px}
+.lab-tools button {font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:6px 10px;border:0;background:white;color:#194b91;border-radius:10px;cursor:pointer}
+.lab-tools button:last-child {background:#1955ae;color:white}
+.lab-tools button:disabled {opacity:.45;cursor:default}
+@media(prefers-reduced-motion:no-preference){
+.math-lab[open] .lab-line span,.math-lab[open] .lab-strip i {animation:lab-build .35s var(--delay) both}
+@keyframes lab-build {from{opacity:0;transform:translateY(9px) scale(.8)}to{opacity:1;transform:none}}
+}
+.lab-strip.coins i {aspect-ratio:1; height:auto; max-width:36px; border-radius:50%; box-shadow:inset 0 0 0 3px #ffffff55}
+
+.week2-help {width:100%}
+.week2-help[hidden] {display:none}
+.week2-help details {margin:8px 0;padding:0 12px;background:white;border-radius:12px}
+.week2-clues button {margin:4px;padding:8px 12px;min-height:44px;border:1px solid #a9bea5;background:#f3f8ec;color:#213e2a;border-radius:10px;cursor:pointer}
+.week2-help iframe {width:100%;height:530px;border:0;border-radius:12px}
